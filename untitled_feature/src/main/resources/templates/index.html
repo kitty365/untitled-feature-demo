@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untitled Future | Producer Spotlight</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+        .map-section {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 40px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-input-custom {
+            padding: 14px 25px;
+            border-radius: 50px;
+            border: 1px solid #ddd;
+            width: 300px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-input-custom:focus {
+            border-color: #1ed760;
+        }
+
+        .geo-btn-action {
+            background: #1ed760;
+            color: #000;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 900;
+            cursor: pointer;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .geo-btn-action:hover {
+            background: #000;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        #map {
+            height: 550px;
+            width: 100%;
+            margin-top: 30px;
+            border-radius: 16px;
+            filter: grayscale(0.5) brightness(0.8) contrast(1.2) invert(0.05); 
+            background-color: #f0f0f0;
+            display: none;
+            border: 1px solid #eee;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: #000;
+            color: #fff;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <div class="main-content" th:if="${songBio != null}">
+        <div class="tagline" style="margin-bottom: 10px;">Producer Spotlight</div>
+        <img th:src="${songBio.imageUrl}" class="album-cover" alt="Producer Art"/>
+        <h1 class="producer-name" th:text="${songBio.producerName}">PRODUCER</h1>
+        <p class="track-details">
+            Track: <b th:text="${songBio.title}">Titel</b>
+            <span style="margin: 0 15px; opacity: 0.3;">|</span>
+            Vocals: <b th:text="${songBio.artist}">Artist</b>
+        </p>
+        <div class="about-container">
+            <p class="about-text" th:text="${songBio.description}"></p>
+        </div>
+        <a th:href="${songBio.geniusUrl}" target="_blank" class="genius-btn">VIEW FULL CREDITS →</a>
+    </div>
+
+    <section class="map-section">
+        <h2 style="font-size: 3rem; font-weight: 900; letter-spacing: -2px; text-transform: uppercase; margin: 10px 0; text-align: center;">Support your local studio</h2>
+        
+        <div class="map-controls">
+            <!-- ✅ wichtig: this übergeben -->
+            <button class="geo-btn-action" onclick="getLocation(this)">📍 Use Location</button>
+
+            <input type="text" id="citySearch" class="search-input-custom" placeholder="ENTER CITY...">
+
+            <button class="geo-btn-action" style="background: #000; color: #fff;" onclick="searchCity()">Search</button>
+        </div>
+        
+        <div id="map"></div>
+    </section>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+
+        // ✅ optional mini-UX: Enter im Input startet Suche
+        document.addEventListener("DOMContentLoaded", () => {
+            const input = document.getElementById("citySearch");
+            if (input) {
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") searchCity();
+                });
+            }
+        });
+
+        function searchCity() {
+            const cityName = document.getElementById('citySearch').value.trim();
+            if (!cityName) return;
+
+            // ✅ minimal stabiler: limit=1 + accept header
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cityName)}`, {
+                headers: { "Accept": "application/json" }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        window.location.href =
+                            window.location.pathname + "?lat=" + data[0].lat + "&lon=" + data[0].lon;
+                    } else {
+                        alert("City not found. Please try again.");
+                    }
+                })
+                .catch(err => {
+                    console.error("Search error:", err);
+                    alert("Search failed. Please try again.");
+                });
+        }
+
+        // ✅ btn kommt jetzt als Parameter, kein globales event mehr
+        function getLocation(btn) {
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "⏳ LOCATING...";
+            btn.style.opacity = "0.7";
+
+            // ✅ geolocation braucht https/localhost, sonst Fehlermeldung
+            const isSecure = window.isSecureContext || location.hostname === "localhost";
+            if (!isSecure) {
+                btn.innerHTML = originalText;
+                btn.style.opacity = "1";
+                alert("Location requires HTTPS (or localhost).");
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser.");
+                btn.innerHTML = originalText;
+                btn.style.opacity = "1";
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    window.location.href =
+                        window.location.pathname + "?lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude;
+                },
+                err => {
+                    btn.innerHTML = originalText;
+                    btn.style.opacity = "1";
+
+                    let msg = "An error occurred.";
+                    if (err.code === 1) msg = "Please allow location access in your browser settings.";
+                    else if (err.code === 2) msg = "Location unavailable.";
+                    else if (err.code === 3) msg = "Timeout while fetching location.";
+
+                    alert(msg);
+                    console.warn(`ERROR(${err.code}): ${err.message}`);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 8000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // MAP INITIALIZATION
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // ✅ parseFloat statt string
+        const userLat = parseFloat(urlParams.get('lat'));
+        const userLon = parseFloat(urlParams.get('lon'));
+
+        if (!Number.isNaN(userLat) && !Number.isNaN(userLon)) {
+            document.getElementById('map').style.display = 'block';
+
+            setTimeout(() => {
+                const map = L.map('map', { zoomControl: false }).setView([userLat, userLon], 13);
+
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '© OpenStreetMap'
+                }).addTo(map);
+
+                L.circleMarker([userLat, userLon], {
+                    radius: 10, fillColor: "#000", color: "#fff", weight: 3, fillOpacity: 1
+                }).addTo(map).bindPopup("YOU ARE HERE");
+
+                const radius = 10000; // 10km Radius
+                const query = `[out:json];(
+                    node["industrial"="recording_studio"](around:${radius},${userLat},${userLon});
+                    node["studio"~"recording|music|audio"](around:${radius},${userLat},${userLon});
+                    node["amenity"="studio"]["studio"!="photography"](around:${radius},${userLat},${userLon});
+                    way["industrial"="recording_studio"](around:${radius},${userLat},${userLon});
+                );out center;`;
+
+                fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query))
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data || !data.elements) return;
+
+                        data.elements.forEach(el => {
+                            const lat = el.lat || (el.center && el.center.lat);
+                            const lon = el.lon || (el.center && el.center.lon);
+
+                            if (lat && lon) {
+                                const name = (el.tags && el.tags.name) ? el.tags.name : "Music Studio";
+                                const googleMapsUrl =
+                                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}+${lat},${lon}`;
+
+                                const marker = L.circleMarker([lat, lon], {
+                                    radius: 9,
+                                    fillColor: "#1ed760",
+                                    color: "#000",
+                                    weight: 2,
+                                    fillOpacity: 1
+                                }).addTo(map);
+
+                                marker.bindPopup(`
+                                    <div style="text-align: center; padding: 5px; color: #fff;">
+                                        <b style="text-transform: uppercase; display: block; margin-bottom: 8px;">${name}</b>
+                                        <a href="${googleMapsUrl}" target="_blank"
+                                           style="background: #1ed760; color: #000; text-decoration: none; padding: 8px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: 900; display: inline-block;">
+                                           OPEN IN MAPS →
+                                        </a>
+                                    </div>
+                                `);
+                            }
+                        });
+                    })
+                    .catch(err => console.error("Overpass error:", err));
+
+                map.invalidateSize();
+            }, 400);
+        }
+
+        /*]]>*/
+    </script>
+</body>
+</html>

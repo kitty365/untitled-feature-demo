@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-UntitledFeatureApplication",
+            "request": "launch",
+            "mainClass": "ch.zhaw.untitled_feature.UntitledFeatureApplication",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-UntitledFeatureApplication<untitled_feature>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "ch.zhaw.untitled_feature.UntitledFeatureApplication",
+            "projectName": "untitled_feature",
+            "args": "",
+            "envFile": "${workspaceFolder}/untitled_feature/.env"
+        }
+    ]
+}

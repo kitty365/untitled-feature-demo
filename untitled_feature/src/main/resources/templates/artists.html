@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untitled Future | Artists</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+
+    <style>
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 30px; 
+            margin-top: 40px;
+        }
+        
+        /* Karten-Hintergrund bleibt dunkel/transparent */
+/* Die Karte bekommt eine deutliche, aber edle Umrandung */
+.card { 
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgb(0, 0, 0); /* Umrandung */
+    border-radius: 15px; 
+    padding: 20px; /* Etwas kompakteres Padding */
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.3s ease;
+}
+
+/* Hover nur für die Umrandung, kein "Springen" der Karte */
+.card:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Bild-Abstand zur Bio/Name verringert */
+.card-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px; /* Abstand von 20px auf 12px reduziert */
+}
+
+/* Abstand vom Namen zur Bio ebenfalls optimiert */
+.card h3 {
+    margin-top: 0;
+    margin-bottom: 4px; /* Engerer Anschluss an die Bio */
+    color: #000000;
+  }
+
+        .filters { 
+            display: flex; 
+            gap: 15px; 
+            align-items: center; 
+            margin: 30px 0; 
+            flex-wrap: wrap; 
+        }
+
+        input[type="text"] {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #000000; /* Textfarbe auf Weiß für dunklen Hintergrund */
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            min-width: 200px;
+        }
+
+        .tag { 
+            display: inline-block; 
+            padding: 5px 14px; 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            border-radius: 20px; 
+            margin: 3px; 
+            font-size: 11px; 
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none !important;
+            transition: all 0.3s ease-in-out;
+            background-color: transparent;
+        }
+
+        .tag:hover {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .view-btn {
+            margin-top: auto;
+            padding-top: 20px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"] {
+    background: #ffffff; /* Hintergrund weiß statt transparent */
+    border: 1px solid #000000; /* Deutlicher schwarzer Rand wie bei den Karten */
+    color: #111111; /* Dunkle Schrift für bessere Lesbarkeit */
+    padding: 12px 20px;
+    border-radius: 50px; /* Behält den runden Look bei */
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    min-width: 200px;
+    outline: none; /* Entfernt den blauen Standard-Browser-Rand */
+}
+
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <div class="main-content">
+        <div class="tagline">Community</div>
+        <h1 class="producer-name">EXPLORE ARTISTS</h1>
+
+        <form class="filters" th:action="@{/artists}" method="get">
+            <input type="text" name="q" placeholder="Search name..." th:value="${q}" />
+            <input type="text" name="genre" placeholder="Genre..." th:value="${genre}" />
+            <button class="genius-btn" type="submit" style="padding: 12px 30px; margin: 0; font-size: 0.75rem;">FILTER</button>
+            
+            <a th:if="${(q != null && q != '') || (genre != null && genre != '')}" 
+               th:href="@{/artists}" 
+               style="color: #ff4444; font-size: 0.7rem; text-decoration: none; font-weight: 700; letter-spacing: 1px; margin-left: 10px;">
+               ✕ RESET FILTERS
+            </a>
+        </form>
+
+        <div class="filters" style="margin-top: -10px;">
+          <span style="color: #444; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 900;">Trending:</span>
+          <a th:each="g : ${ {'rock', 'pop', 'techno', 'indie', 'kpop', 'hiphop'} }" 
+             th:href="@{/artists(genre=${g})}" 
+             th:text="${g}"
+             th:class="${genre == g} ? 'tag active' : 'tag'">
+          </a>
+        </div>
+
+        <div class="grid">
+          <div class="card" th:each="a : ${artists}" 
+               th:onclick="|window.location.href='@{/artists/{id}(id=${a.id})}'|" 
+               style="cursor: pointer;">
+              
+              <img th:src="${a.profilePictureUrl != null && !a.profilePictureUrl.isEmpty()} ? ${a.profilePictureUrl} : 'https://via.placeholder.com/300x200?text=Untitled+Artist'" 
+                   alt="Artist Picture" 
+                   class="card-img">
+      
+              <h3 style="font-weight: 900; letter-spacing: -1.5px; font-size: 1.5rem;" 
+                  th:text="${a.artistName}">ArtistName</h3>
+              
+              <p style="color: #888; font-size: 0.85rem; line-height: 1.4; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" 
+                 th:text="${a.bio}">Bio</p>
+      
+              <div style="margin-bottom: 10px;">
+                  <span class="tag" th:each="g : ${a.genres}" th:text="${g.name}">genre</span>
+              </div>
+      
+              <div class="view-btn" style="padding-top: 10px;">
+                  VIEW PROFILE <span style="margin-left: 5px;">→</span>
+              </div>
+          </div>
+      </div>
+    
+          </div>
+        </div>
+    </div>
+</body>
+</html>

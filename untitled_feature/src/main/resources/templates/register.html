@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untitled Future | Join the Community</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+
+    <style>
+        .register-wrap {
+            max-width: 500px;
+            margin: 80px auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .register-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            line-height: 1.1;
+            color: #000;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        input[type="text"], 
+        input[type="email"], 
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 30px; /* Abgerundet wie bei Login */
+            border: 1px solid #eee;
+            background: #f9f9f9;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        textarea {
+            border-radius: 20px;
+            height: 120px;
+            resize: none;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #1ed760;
+            background: #fff;
+        }
+
+        /* Styling für die Genres */
+        .genre-section {
+            margin: 30px 0;
+        }
+
+        .genre-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 900;
+            color: #666;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .genre-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 8px;
+            transition: 0.2s;
+        }
+
+        /* Custom Checkbox Style */
+        input[type="checkbox"] {
+            accent-color: #1ed760;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .register-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 18px 40px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .register-btn:hover {
+            background: #1ed760;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <div class="register-wrap">
+        <div class="tagline">Join the roster</div>
+        <h1 class="register-title">CREATE PROFILE</h1>
+
+        <form th:action="@{/artists/register}" th:object="${artist}" method="post" class="form-container">
+            
+            <input type="text" th:field="*{artistName}" placeholder="Artist Name" required>
+            <input type="email" th:field="*{email}" placeholder="E-Mail Address" required>
+            
+            <textarea th:field="*{bio}" placeholder="Tell us about your sound, influences and journey..."></textarea>
+            
+            <input type="password" name="password" placeholder="Create Password" required />
+
+            <div class="genre-section">
+                <span class="genre-title">Select your Genres</span>
+                <div class="genre-grid">
+                    <div th:each="g : ${allGenres}" class="genre-item">
+                        <label style="display: flex; align-items: center; gap: 10px; width: 100%; cursor: pointer;">
+                            <input type="checkbox" name="genreIds" th:value="${g.id}">
+                            <span th:text="${g.name}" style="font-weight: 400;">genre</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="register-btn">
+                CREATE ACCOUNT →
+            </button>
+        </form>
+    </div>
+</body>
+</html>

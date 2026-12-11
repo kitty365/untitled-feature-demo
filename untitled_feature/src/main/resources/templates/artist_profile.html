@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${artist.artistName} + ' | Profile'">Untitled Future</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+
+    <style>
+        :root {
+            --neon-green: #1ed760;
+            --dark-bg: #121212;
+        }
+
+        .profile-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 60px;
+        }
+
+        .action-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: -20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .profile-image-wrapper img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+
+        .producer-name {
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: -4px;
+            margin: 5px 0;
+            line-height: 0.85;
+            text-transform: uppercase;
+        }
+
+        .about-container {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 25px;
+        }
+
+        .match-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--dark-bg);
+            border-radius: 16px;
+            color: #fff;
+        }
+
+        .match-grid {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .match-card {
+            flex: 0 0 100px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .match-card img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-green);
+            transition: 0.3s;
+        }
+
+        .match-card:hover img { transform: scale(1.1); }
+
+        .match-badge {
+            font-size: 0.6rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            background: rgba(30, 215, 96, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .post-tile {
+            background: #fff;
+            border: 1px solid #111;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 3px 3px 0 var(--neon-green);
+            transition: 0.3s;
+        }
+
+        .post-tile:hover { transform: translate(-4px, -4px); box-shadow: 10px 10px 0 var(--neon-green); }
+
+        .btn-back { text-decoration: none; color: #666; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; }
+        .btn-back:hover { color: #000; }
+        
+        .btn-edit { 
+            text-decoration: none; 
+            background: #bbbbbb; 
+            color: #fff; 
+            padding: 10px 25px; 
+            border-radius: 50px; 
+            font-size: 0.75rem; 
+            font-weight: 900;
+            transition: 0.3s;
+        }
+        .btn-edit:hover { background: var(--neon-green); color: #000; }
+
+        .btn-collab {
+            text-decoration: none;
+            background: var(--neon-green);
+            color: #000;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+        }
+        .btn-collab:hover { 
+            background: #000; 
+            color: #fff; 
+            box-shadow: 0 5px 15px rgba(30, 215, 96, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .profile-container { grid-template-columns: 1fr; }
+            .producer-name { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <div class="profile-container">
+        
+        <div class="action-bar">
+            <a th:href="@{/artists}" class="btn-back">← EXPLORE</a>
+            <div class="action-buttons">
+                <button th:if="${session.loggedInArtistId != artist.id}" 
+                        type="button"
+                        class="btn-collab" 
+                        th:data-id="${artist.id}"
+                        th:data-name="${artist.artistName}"
+                        onclick="addToCollabAndGo(this)">
+                   START COLLAB
+                </button>
+                
+                <a th:if="${session.loggedInArtistId == artist.id}" 
+                   th:href="@{/artists/edit/{id}(id=${artist.id})}" 
+                   class="btn-edit">
+                   EDIT PROFILE
+                </a>
+            </div>
+        </div>
+
+        <div class="profile-sidebar">
+            <div class="profile-image-wrapper">
+                <img th:src="${artist.profilePictureUrl != null && !artist.profilePictureUrl.isEmpty()} ? ${artist.profilePictureUrl} : 'https://via.placeholder.com/400x400?text=Artist'" />
+            </div>
+        </div>
+
+        <div class="profile-info">
+            <div class="tagline">ARTIST SPOTLIGHT</div>
+            <h1 class="producer-name" th:text="${artist.artistName}">NAME</h1>
+            <p style="color: #333; font-weight: 900; letter-spacing: 1px; font-size: 0.8rem;" th:text="${artist.email}"></p>
+
+            <div class="about-container">
+                <span style="font-weight: 900; font-size: 0.7rem; color: #ccc; letter-spacing: 2px; display: block; margin-bottom: 10px;">ABOUT / BIO</span>
+                <p th:text="${artist.bio}" style="line-height: 1.6; color: #333; font-size: 1.1rem;"></p>
+                <div style="margin-top: 20px;">
+                    <span th:each="g : ${artist.genres}" class="genre-badge" th:text="${g.name}" style="background: #eee; padding: 5px 12px; border-radius: 22px; font-size: 0.7rem; font-weight: 800; margin-right: 5px;"></span>
+                </div>
+            </div>
+
+            <div th:if="${not #lists.isEmpty(similarArtists)}" class="match-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 0.6rem; font-weight: 900; letter-spacing: 2px;">MATCH ALGORITHM</span>
+                </div>
+                <div class="match-grid">
+                    <a th:each="sim : ${similarArtists}" th:href="@{/artists/{id}(id=${sim.id})}" class="match-card">
+                        <img th:src="${sim.profilePictureUrl}" />
+                        <div class="match-badge" th:text="${#numbers.formatPercent(sim.similarityScore, 1, 0)} + ' MATCH'">80%</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="post-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; grid-column: 1 / -1; margin-top: 40px;">
+    
+            <article th:each="post : ${posts}" class="post-tile">
+                <div style="display: flex; justify-content: space-between;">
+                    <h2 style="font-size: 1.4rem; font-weight: 900; text-transform: uppercase;" th:text="${post.title}">Title</h2>
+                    <form th:if="${session.loggedInArtistId == artist.id}" 
+                          th:action="@{/posts/delete/{id}(id=${post.id})}" 
+                          method="post">
+                        <input type="hidden" name="redirectPath" th:value="'/artists/' + ${artist.id}" />
+                        <button type="submit" style="background:none; border:none; color:#f44; cursor:pointer; font-size: 1.5rem;">×</button>
+                    </form>
+                </div>
+                <p th:text="${post.lyrics}" style="font-size: 0.9rem; color: #555; margin: 20px 0;"></p>
+                <footer style="font-size: 0.7rem; font-weight: 800; color: #bbb; display: flex; justify-content: space-between; border-top: 1px solid #f9f9f9; padding-top: 15px;">
+                    <span th:text="${post.locationName}">LOC</span>
+                    <time th:text="${#temporals.format(post.createdAt, 'dd.MM.yyyy')}"></time>
+                </footer>
+            </article>
+        
+            <div th:if="${#lists.isEmpty(posts)}" 
+                 style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: #f9f9f9; border-radius: 16px; border: 2px dashed #eee;">
+                <p style="font-weight: 800; color: #bbb; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;">
+                    Keine Broadcasts vorhanden
+                </p>
+                <a th:if="${session.loggedInArtistId == artist.id}" 
+                   th:href="@{/posts}" 
+                   style="display: inline-block; background: var(--dark-bg); color: #fff; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: 900; font-size: 0.75rem; letter-spacing: 1px;">
+                   ERSTEN POST VERFASSEN
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addToCollabAndGo(btn) {
+            // Wir lesen die Daten aus den Attributen des Buttons
+            const id = btn.getAttribute('data-id');
+            const name = btn.getAttribute('data-name');
+            
+            let selected = JSON.parse(sessionStorage.getItem("selectedArtists") || "[]");
+            
+            if (!selected.some(a => a.id == id)) {
+                selected.push({ id: id.toString(), name: name });
+                sessionStorage.setItem("selectedArtists", JSON.stringify(selected));
+            }
+            
+            window.location.href = "/space";
+        }
+    </script>
+</body>
+</html>

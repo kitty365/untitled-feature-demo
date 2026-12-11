@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untitled Future | Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" th:href="@{/styles.css}">
+
+
+
+    <style>
+        /* Spezifisches Styling für das Login-Center */
+        .login-wrap {
+            max-width: 400px;
+            margin: 100px auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .login-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            line-height: 1;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="email"], 
+        input[type="password"] {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 50px;
+            border: 1px solid #eee;
+            background: #f9f9f9;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1ed760;
+            background: #fff;
+        }
+
+        .error-msg {
+            color: #ff4444;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .login-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 16px 40px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #1ed760;
+            color: #000;
+        }
+
+        .signup-link {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .signup-link a {
+            color: #000;
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px solid #1ed760;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+    
+
+    <div class="login-wrap">
+        <div class="tagline">Welcome Back</div>
+        <h1 class="login-title">LOGIN</h1>
+
+        <p th:if="${error}" th:text="${error}" class="error-msg"></p>
+
+        <form th:action="@{/artists/login}" method="post" class="form-container">
+            <input type="email" name="email" placeholder="E-Mail Address" required>
+            <input type="password" name="password" placeholder="Password" required>
+            
+            <button type="submit" class="login-btn">
+                ENTER STUDIO →
+            </button>
+        </form>
+
+        <div class="signup-link">
+            Don't have an account? <a th:href="@{/artists/register}">Sign up here</a>
+        </div>
+    </div>
+
+    
+</body>
+</html>

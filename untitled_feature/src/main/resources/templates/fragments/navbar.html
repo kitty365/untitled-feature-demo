@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <nav
+      th:fragment="headerNav"
+      class="navbar navbar-expand-lg navbar-light bg-white border-bottom"
+      style="padding: 15px 0"
+    >
+      <div
+        class="container"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          max-width: 1100px;
+          margin: 0 auto;
+        "
+      >
+        <a
+          class="navbar-brand"
+          th:href="@{/}"
+          style="
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #000;
+            text-decoration: none;
+            letter-spacing: -1px;
+          "
+        >
+          untitled_feature
+        </a>
+
+        <div
+          class="navbar-nav"
+          style="display: flex; gap: 30px; align-items: center"
+        >
+          <a
+            class="nav-link"
+            th:href="@{/artists}"
+            style="text-decoration: none; color: #666; font-weight: 600"
+            >Artists</a
+          >
+          <a class="nav-link" th:href="@{/posts}" style="text-decoration: none; color: #666; font-weight: 600;">The Feed</a>
+ 
+          <!-- Feature Space: nur für NICHT-Admins -->
+           
+          <a
+            class="nav-link"
+            th:if="${session.loggedInArtistIsAdmin != true}"
+            th:href="${session.loggedInArtistId != null ? '/space' : '/artists/login?targetUrl=/space'}"
+            style="
+              text-decoration: none;
+              color: #666;
+              font-weight: 600;
+              position: relative;
+            "
+          >
+            Feature Space
+
+            <span
+              th:if="${hasUnread}"
+              style="
+                position: absolute;
+                top: -2px;
+                right: -10px;
+                width: 8px;
+                height: 8px;
+                background-color: #ff4444;
+                border-radius: 50%;
+                box-shadow: 0 0 5px rgba(255, 68, 68, 0.4);
+              "
+            >
+            </span>
+          </a>
+
+          <!-- Admin: nur für Admins -->
+          <li
+            th:if="${session.loggedInArtistId != null && session.loggedInArtistIsAdmin}"
+          >
+            <a th:href="@{/admin}">Admin</a>
+          </li>
+
+          <!-- Profil-Icon: nur für NICHT-Admins -->
+          <a
+            th:if="${session.loggedInArtistId != null && session.loggedInArtistIsAdmin != true}"
+            th:href="@{/artists/{id}(id=${session.loggedInArtistId})}"
+            style="
+              text-decoration: none;
+              color: #666;
+              display: flex;
+              align-items: center;
+            "
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              fill="currentColor"
+              class="bi bi-person-circle"
+              viewBox="0 0 16 16"
+            >
+              <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+              <path
+                fill-rule="evenodd"
+                d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <a
+        th:if="${session.loggedInArtistId == null}"
+        th:href="@{/artists/login}"
+        class="vertical-login"
+      >
+        <span>LOGIN</span>
+      </a>
+
+      <form
+        th:if="${session.loggedInArtistId != null}"
+        th:action="@{/artists/logout}"
+        method="post"
+        style="margin: 0"
+      >
+        <button type="submit" class="vertical-login vertical-logout">
+          <span>LOGOUT</span>
+        </button>
+      </form>
+    </nav>
+  </body>
+</html>

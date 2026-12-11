@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" th:href="@{/styles.css}">
+  <style>
+    .admin-wrap { max-width: 1000px; margin: 50px auto; padding: 20px; }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .admin-table th, .admin-table td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+    .delete-btn { color: red; background: none; border: 1px solid red; padding: 6px 10px; cursor: pointer; border-radius: 4px; }
+    .hint { margin-top: 10px; color: #666; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+  <div class="admin-wrap">
+    <h1 style="text-transform: uppercase; letter-spacing: -2px; font-size: 3rem;">Admin Panel</h1>
+
+    <p class="hint" th:if="${param.error != null && param.error[0] == 'self-delete'}">
+      Du kannst dich nicht selbst löschen.
+    </p>
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Artist Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Aktion</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${allArtists}">
+          <td th:text="${a.id}">1</td>
+          <td th:text="${a.artistName}">Name</td>
+          <td th:text="${a.email}">Email</td>
+          <td th:text="${a.admin ? 'ADMIN' : 'USER'}">USER</td>
+          <td>
+            <form th:action="@{/admin/users/{id}/delete(id=${a.id})}"
+                  method="post"
+                  onsubmit="return confirm('Wirklich löschen?');">
+              <button type="submit" class="delete-btn">LÖSCHEN</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

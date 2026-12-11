@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${space.title}">Studio Space</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" th:href="@{/styles.css}" />
+
+    <style>
+      /* --- DYNAMIC STUDIO UI --- */
+      :root {
+        --studio-neon: #1ed760;
+        --studio-dark: #000000;
+        --studio-grey: #f4f4f4;
+        --studio-border: #eee;
+      }
+
+      .studio-header {
+        margin-top: 80px;
+        margin-bottom: 60px;
+        text-align: center;
+      }
+
+      .tagline {
+        color: var(--studio-neon);
+        font-size: 0.75rem;
+        letter-spacing: 6px;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      .producer-name {
+        font-size: 6.5rem !important;
+        font-weight: 900;
+        letter-spacing: -6px;
+        margin: 0 !important;
+        line-height: 0.85;
+        text-transform: uppercase;
+      }
+
+      /* --- NEUE COLLABORATION LINE --- */
+      .member-collaboration-line {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .member-entry {
+        display: flex;
+        align-items: center;
+      }
+
+      .member-name {
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--studio-dark);
+      }
+
+      .remove-member-inline {
+        background: none;
+        border: none;
+        color: #ff4444;
+        cursor: pointer;
+        font-weight: 900;
+        font-size: 1.4rem;
+        margin-left: 2px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: middle;
+
+        transition: transform 0.2s, color 0.2s;
+      }
+
+      .remove-member-inline:hover {
+        transform: scale(1.3) rotate(90deg);
+        color: #ff0000;
+      }
+
+      
+
+      /* --- INVITE AREA --- */
+      .invite-area {
+        margin-top: 30px;
+      }
+      .invite-btn-toggle {
+        background: none;
+        border: none;
+        color: var(--studio-neon);
+        font-weight: 900;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        cursor: pointer;
+        text-transform: uppercase;
+      }
+
+      .invite-form-container {
+        display: none;
+        background: #fff;
+        padding: 25px;
+        border: 1px solid var(--studio-border);
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        margin: 20px auto;
+        max-width: 400px;
+      }
+
+      /* --- CHAT STYLES (UNVERÄNDERT) --- */
+      .studio-nav {
+        display: flex;
+        justify-content: center;
+        gap: 80px;
+        margin: 50px 0;
+      }
+      .nav-item {
+        background: none;
+        border: none;
+        font-family: "Inter", sans-serif;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-size: 0.9rem;
+        color: #ddd;
+        cursor: pointer;
+        padding-bottom: 10px;
+        border-bottom: 4px solid transparent;
+        transition: 0.4s;
+      }
+      .nav-item.active {
+        color: var(--studio-dark);
+        border-bottom-color: var(--studio-neon);
+      }
+
+      .discussion-flow {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        height: 600px;
+        overflow-y: auto;
+        padding: 30px;
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 20px;
+      }
+
+      /* Wir definieren 6 verschiedene Studio-Farben */
+.comment-block[data-color="0"] { border-left-color: #1ed760; } /* Neon Green */
+.comment-block[data-color="1"] { border-left-color: #ea00ff; } /* Blue */
+.comment-block[data-color="2"] { border-left-color: #ff4444; } /* Red */
+.comment-block[data-color="3"] { border-left-color: #00ffe1; } /* Yellow */
+.comment-block[data-color="4"] { border-left-color: #ff00ff; } /* Magenta */
+.comment-block[data-color="5"] { border-left-color: #ffcc00; } /* Cyan */
+
+/* Die Namen der Autoren bekommen die gleiche Farbe für bessere Lesbarkeit */
+.comment-block[data-color="0"] .comment-author { color: #1ed73a; }
+.comment-block[data-color="1"] .comment-author { color: #ea00ff; }
+.comment-block[data-color="2"] .comment-author { color: #ff4444; }
+.comment-block[data-color="3"] .comment-author { color: #00ffe1; }
+.comment-block[data-color="4"] .comment-author { color: #ff00ff; }
+.comment-block[data-color="5"] .comment-author { color: #ffcc00; }
+
+      .comment-block {
+        text-align: left;
+        position: relative;
+        padding: 10px 0 10px 20px;
+        border-left: 2px solid #eee;
+        margin-bottom: 10px;
+      }
+      .comment-block.is-me {
+  border-left-color: var(--studio-dark) !important;
+  background: rgba(30, 215, 96, 0.04);
+}
+.comment-block.is-me .comment-author {
+  color: var(--studio-dark) !important;
+}
+      .comment-author {
+        font-weight: 900;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      /* --- MODERN STUDIO PLAYER CARD --- */
+      /* --- UNIFIED STUDIO PLAYER (ARCHIVE STYLE) --- */
+      .player-card {
+        background: #dbd4d474; /* Gleicher Hintergrund wie archive-item */
+        border: 1px solid #eee;
+        padding: 20px;
+        border-radius: 20px; /* Abgerundet wie im Archiv */
+        margin-top: 15px;
+        max-width: 550px;
+        transition: 0.3s;
+      }
+
+      .player-card:hover {
+        border-color: var(--studio-neon);
+      }
+
+      .player-meta b {
+        display: block;
+        font-size: 1rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: var(--studio-dark); /* Im Archiv ist der Titel dunkel */
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+      }
+
+      .player-meta span {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #888;
+        display: block;
+        margin-bottom: 15px;
+      }
+
+      /* Audio Player Anpassung für hellen Hintergrund */
+      .player-card audio {
+        height: 35px;
+        width: 100%;
+        filter: none; /* Filter entfernen, da Hintergrund jetzt hell ist */
+        border-radius: 8px;
+      }
+
+      .input-bar {
+        margin: 60px auto;
+        padding-top: 30px;
+        border-top: 1px solid #eee;
+        max-width: 1000px;
+      }
+      .studio-input {
+        width: 100%;
+        border: none;
+        font-size: 1.2rem;
+        font-weight: 500;
+        padding: 15px 0;
+        outline: none;
+        background: transparent;
+        border-bottom: 2px solid #eee;
+        transition: 0.3s;
+      }
+      .studio-input:focus {
+        border-bottom-color: var(--studio-neon);
+      }
+      .genius-btn {
+        background: var(--studio-dark);
+        color: white;
+        border: none;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .genius-btn:hover {
+        background: var(--studio-neon);
+        color: black;
+      }
+      .archive-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .archive-item {
+        background: #dbd4d474;
+        border: 1px solid #eee;
+        padding: 25px;
+        border-radius: 20px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <main class="main-content">
+      <div class="studio-header">
+        <div class="tagline">Project Environment</div>
+        <h1 class="producer-name" th:text="${space.title}">PROJEKT</h1>
+
+        <div class="member-collaboration-line">
+          <div
+            th:each="member : ${space.members}"
+            th:if="${member.id != currentUser.id}"
+            class="member-entry"
+          >
+            <span
+              class="member-name"
+              th:text="${member.artistName.toUpperCase()}"
+            ></span>
+
+            <form
+              th:action="@{/space/{id}/remove-member(id=${space.id})}"
+              method="post"
+              style="display: inline"
+            >
+              <input type="hidden" name="artistId" th:value="${member.id}" />
+              <button
+                type="submit"
+                class="remove-member-inline"
+                title="Remove Member"
+              >
+                ×
+              </button>
+            </form>
+          </div>
+
+          <div
+            th:each="member : ${space.members}"
+            th:if="${member.id == currentUser.id}"
+            class="member-entry"
+          >
+            <span
+              class="member-name"
+              th:text="${member.artistName.toUpperCase()}"
+            ></span>
+          </div>
+        </div>
+
+        <div class="invite-area">
+          <button class="invite-btn-toggle" onclick="toggleInviteForm()">
+            [ + ADD TO LAB ]
+          </button>
+
+          <div class="invite-form-container" id="inviteForm">
+            <form
+              th:action="@{/space/{id}/add-member(id=${space.id})}"
+              method="get"
+              style="display: flex; gap: 10px; justify-content: center"
+            >
+              <input
+                type="text"
+                name="q"
+                class="studio-input"
+                placeholder="Search Artist Name..."
+                style="font-size: 0.8rem; width: 180px"
+                required
+              />
+              <button
+                type="submit"
+                class="genius-btn"
+                style="padding: 10px; font-size: 0.6rem"
+              >
+                SEARCH
+              </button>
+            </form>
+
+            <div
+              th:if="${foundArtists}"
+              style="margin-top: 15px; text-align: left"
+            >
+              <div
+                th:each="artist : ${foundArtists}"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 8px 0;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                <span
+                  th:text="${artist.artistName}"
+                  style="
+                    font-weight: 800;
+                    font-size: 0.75rem;
+                    text-transform: uppercase;
+                  "
+                ></span>
+                <form
+                  th:action="@{/space/{id}/add-member-exec(id=${space.id})}"
+                  method="post"
+                >
+                  <input
+                    type="hidden"
+                    name="artistId"
+                    th:value="${artist.id}"
+                  />
+                  <button
+                    type="submit"
+                    class="genius-btn"
+                    style="padding: 5px 10px; font-size: 0.5rem"
+                  >
+                    ADD
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="studio-nav">
+        <button class="nav-item active" id="tab-chat" onclick="showTab('chat')">
+          CHAT
+        </button>
+        <button class="nav-item" id="tab-archive" onclick="showTab('archive')">
+          MP3
+        </button>
+      </nav>
+
+      <div id="view-chat" class="tab-view">
+        <div class="discussion-flow" id="chatContainer">
+      <div th:each="msg : ${messages}" 
+     class="comment-block"
+     th:classappend="${msg.sender != null and msg.sender.id == currentUser.id} ? 'is-me' : ''"
+     th:attr="data-color=${msg.sender != null ? (msg.sender.id * 31 + (msg.senderName != null ? msg.senderName.length() : 0)) % 6 : 0}">
+            <span
+              class="comment-author"
+              th:text="${msg.sender != null and msg.sender.id == currentUser.id ? 'YOU' : (msg.senderName != null ? (msg.sender == null ? msg.senderName.toUpperCase() + ' (gelöscht)' : msg.senderName.toUpperCase()) : 'UNBEKANNT')}"
+            ></span>
+            <p class="comment-text" th:text="${msg.content}"></p>
+            <div th:if="${msg.fileUrl}" class="player-card">
+              <div class="player-meta">
+                <span
+                  class="comment-author"
+                  style="margin-bottom: 5px; color: var(--studio-neon)"
+                  >FILE UPLOAD</span
+                >
+                <b th:text="${msg.fileName}">TRACK.MP3</b>
+                <span>STUDIO BOUNCE ● 44.1kHz</span>
+              </div>
+              <audio controls>
+                <source th:src="${msg.fileUrl}" type="audio/mpeg" />
+              </audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-bar">
+          <form
+            th:action="@{/space/{id}/send(id=${space.id})}"
+            method="post"
+            enctype="multipart/form-data"
+          >
+            <div
+              id="drop-zone-info"
+              style="
+                color: var(--studio-neon);
+                font-weight: 800;
+                font-size: 1rem;
+                margin-bottom: 10px;
+              "
+            >
+              ● READY: <span id="file-name"></span>
+            </div>
+            <input
+              type="text"
+              name="content"
+              class="studio-input"
+              placeholder="Collab..."
+              required
+            />
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 30px;
+              "
+            >
+              <input
+                type="file"
+                name="file"
+                id="audio-upload"
+                accept=".mp3"
+                style="display: none"
+                onchange="updateFileLabel()"
+              />
+              <label
+                for="audio-upload"
+                class="attach-label"
+                style="font-weight: 900; cursor: pointer"
+                >[ + ATTACH MP3 ]</label
+              >
+              <button
+                type="submit"
+                class="genius-btn"
+                style="margin: 0; padding: 12px 40px; font-size: 0.8rem"
+              >
+                SEND
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="view-archive" class="tab-view" style="display: none">
+        <div class="archive-grid">
+          <div
+            th:each="msg : ${messages}"
+            th:if="${msg.fileUrl}"
+            class="archive-item"
+          >
+            <span class="comment-author" th:text="${msg.senderName != null ? (msg.sender == null ? msg.senderName + ' (gelöscht)' : msg.senderName) : 'Unbekannt'}"
+              >Artist</span
+            >
+            <h3
+              style="
+                margin: 15px 0;
+                font-weight: 900;
+                text-transform: uppercase;
+              "
+              th:text="${msg.fileName}"
+            >
+              Filename
+            </h3>
+            <audio
+              controls
+              style="
+                width: 100%;
+                filter: none;
+                margin-bottom: 20px;
+                height: 35px;
+              "
+            >
+              <source th:src="${msg.fileUrl}" type="audio/mpeg" />
+            </audio>
+            <a
+              th:href="${msg.fileUrl}"
+              download
+              style="
+                color: var(--studio-neon);
+                text-decoration: none;
+                font-weight: 900;
+                font-size: 0.7rem;
+                letter-spacing: 1px;
+              "
+              >DOWNLOAD MASTER ↓</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <div
+        style="
+          margin-top: 100px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+          padding-bottom: 50px;
+        "
+      >
+       
+        <a
+          href="/space"
+          class="back-link"
+          style="
+            font-weight: 800;
+            font-size: 0.7rem;
+            color: #ccc;
+            text-decoration: none;
+            letter-spacing: 2px;
+          "
+        >
+          [ BACK TO HUB ]
+        </a>
+
+         <form
+          th:action="@{/space/{id}/leave(id=${space.id})}"
+          method="post"
+          onsubmit="return confirm('Möchtest du diesen Space wirklich verlassen?')"
+        >
+          <button
+            type="submit"
+            style="
+              background: none;
+              border: none;
+              color: #ff4444;
+              font-weight: 800;
+              font-size: 0.65rem;
+              cursor: pointer;
+              letter-spacing: 2px;
+            "
+          >
+            [ LEAVE PROJECT ]
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      function toggleInviteForm() {
+        const form = document.getElementById("inviteForm");
+        form.style.display = form.style.display === "block" ? "none" : "block";
+      }
+
+      function showTab(type) {
+        document.getElementById("view-chat").style.display =
+          type === "chat" ? "block" : "none";
+        document.getElementById("view-archive").style.display =
+          type === "archive" ? "block" : "none";
+        document
+          .getElementById("tab-chat")
+          .classList.toggle("active", type === "chat");
+        document
+          .getElementById("tab-archive")
+          .classList.toggle("active", type === "archive");
+        if (type === "chat") {
+          scrollToBottom();
+        }
+      }
+
+      function scrollToBottom() {
+        const container = document.getElementById("chatContainer");
+        if (container) container.scrollTop = container.scrollHeight;
+      }
+
+      window.onload = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has("q")) {
+          document.getElementById("inviteForm").style.display = "block";
+        }
+        scrollToBottom();
+      };
+
+      function updateFileLabel() {
+        const input = document.getElementById("audio-upload");
+        const info = document.getElementById("drop-zone-info");
+        const name = document.getElementById("file-name");
+        if (input.files.length > 0) {
+          info.style.display = "block";
+          name.innerText = input.files[0].name.toUpperCase();
+        }
+      }
+    </script>
+  </body>
+</html>

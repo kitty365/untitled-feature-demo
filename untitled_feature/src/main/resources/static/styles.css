@@ -1,0 +1,164 @@
+body {
+    margin: 0; background-color: #ffffff; color: #111;
+    font-family: 'Inter', sans-serif;
+}
+
+.main-content {
+    text-align: center; padding: 60px 20px;
+    max-width: 1000px; margin: 0 auto;
+}
+
+/* Genius Branding */
+.producer-name { font-size: 5.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: -3px; }
+.tagline { color: #1ed760; text-transform: uppercase; letter-spacing: 4px; font-size: 0.8rem; font-weight: 700;margin-bottom: 40px; }
+
+.genius-btn {
+    display: inline-block; padding: 16px 40px; background: #000; color: #fff;
+    border-radius: 50px; font-weight: 700; transition: 0.3s; border: none; text-decoration: none;
+}
+.genius-btn:hover { background: #1ed760; color: #000; }
+        .about-container {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 35px;
+            margin: 50px auto;
+            max-width: 650px;
+            text-align: left;
+            border-left: 3px solid #1ed760;
+            border-top: 1px solid #eee;
+            border-right: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #333;
+            white-space: pre-line; /* Wichtig für die ABOUT\n\n Struktur */
+            margin: 0;
+            font-style: italic;
+        }
+        .genius-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 16px 40px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .genius-btn:hover {
+            background: #1ed760;
+            color: #000;
+        }
+        .vertical-login {
+            position: fixed;
+            right: 0; 
+            top: 25%; 
+            
+            /* Drehung */
+            transform: rotate(-90deg);
+            transform-origin: right bottom;
+            
+            background-color: #000;
+            color: #fff;
+            padding: 12px 25px;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            z-index: 9999;
+            transition: all 0.3s ease;
+            border-radius: 20px 20px 0 0; 
+        }
+        
+        .vertical-login:hover {
+            background-color: #1ed760;
+            color: #000;
+            /* Optional: Ecken noch runder beim Hover */
+            border-radius: 30px 30px 0 0;
+            padding-right: 40px; 
+        }
+
+        /* damit der Button wie dein Link aussieht */
+.vertical-login {
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  
+  /* optional: Logout anders einfärben */
+  .vertical-logout {
+    background-color: #111; /* oder #000 wie login */
+  }
+  .vertical-logout:hover {
+    background-color: #1ed760;
+    color: #000;
+  }
+  
+
+/* Globale Post-Styles (gelten für Feed & Profil) */
+.post-list { display: flex; flex-direction: column; gap: 15px; }
+
+.post-tile {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+    text-align: right; /* Dein gewünschter rechtsbündiger Look */
+}
+
+.post-tile:hover { border-color: #111; }
+
+.post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+
+.post-artist { 
+    display: block;
+    font-size: 0.7rem; 
+    font-weight: 900; 
+    letter-spacing: 2px; 
+    color: #1ed760; 
+    text-transform: uppercase;
+    text-decoration: none;
+    margin-bottom: 2px;
+}
+
+.post-title { 
+    font-size: 1.8rem; 
+    font-weight: 900; 
+    text-transform: uppercase; 
+    letter-spacing: -1px; 
+    margin: 0; 
+    line-height: 1; 
+}
+
+.post-player { width: 100%; margin: 10px 0; height: 35px; }
+
+.post-lyrics {
+    background: #f8f8f8;
+    padding: 12px;
+    border-radius: 8px;
+    border-right: 3px solid #111;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #444;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+.post-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #aaa;
+}

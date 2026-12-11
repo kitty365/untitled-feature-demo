@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Profile</title>
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    <style>
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.8rem; color: #666; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .save-btn { background: #1ed760; color: white; border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; }
+        
+        /* Genre Styles */
+        .genre-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .genre-checkbox {
+            display: none;
+        }
+        
+        .genre-label {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .genre-checkbox:checked + .genre-label {
+            background: #1ed760;
+            color: white;
+            border-color: #1ed760;
+        }
+        
+        .genre-label:hover {
+            border-color: #1ed760;
+        }
+
+        .save-btn { 
+            background: #000000; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: bold; 
+        }
+        
+        .save-btn:hover {
+            background: #333333;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: headerNav}"></div>
+
+    <div class="edit-container" style="max-width: 600px; margin: 50px auto; padding: 20px;">
+        <h1 style="text-transform: uppercase; letter-spacing: -2px; font-size: 3rem;">Edit Profile</h1>
+        
+        <form th:action="@{/artists/edit/{id}(id=${artist.id})}" th:object="${artist}" method="post">
+            <div class="form-group">
+                <label>Artist Name</label>
+                <input type="text" th:field="*{artistName}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Bio</label>
+                <textarea th:field="*{bio}" rows="5"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Profile Picture URL</label>
+                <input type="text" th:field="*{profilePictureUrl}">
+            </div>
+
+            <!-- Genre Selection -->
+            <div class="form-group">
+                <label>Genres</label>
+                <div class="genre-container">
+                    <th:block th:each="genre : ${allGenres}">
+                        <input type="checkbox" 
+                               class="genre-checkbox" 
+                               th:id="${'genre-' + genre.id}" 
+                               name="genreIds" 
+                               th:value="${genre.id}"
+                               th:checked="${artist.genres.contains(genre)}">
+                        <label class="genre-label" th:for="${'genre-' + genre.id}" th:text="${genre.name}">Genre</label>
+                    </th:block>
+                </div>
+            </div>
+
+            <button type="submit" class="save-btn">SAVE CHANGES</button>
+            <a th:href="@{/artists/{id}(id=${artist.id})}" style="margin-left: 15px; color: #666; text-decoration: none; font-size: 0.8rem;">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>
